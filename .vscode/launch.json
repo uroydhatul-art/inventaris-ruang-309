@@ -1,0 +1,26 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "type": "java",
+            "name": "MigrasiSQLiteKeMySQL",
+            "request": "launch",
+            "mainClass": "MigrasiSQLiteKeMySQL",
+            "projectName": "UAS PBO_cebdb0ab"
+        },
+        {
+            "type": "java",
+            "name": "TesKoneksiMySQL",
+            "request": "launch",
+            "mainClass": "TesKoneksiMySQL",
+            "projectName": "UAS PBO_cebdb0ab"
+        },
+        {
+            "type": "java",
+            "name": "Run Sistem Inventaris Ruang 3.09 (Java Swing)",
+            "request": "launch",
+            "mainClass": "InventarisRuang309",
+            "cwd": "${workspaceFolder}"
+        }
+    ]
+}

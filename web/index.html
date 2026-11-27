@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#142d50">
+  <title>Sistem Informasi Inventaris Ruang 3.09</title>
+  <link rel="stylesheet" href="/app.css">
+</head>
+<body>
+  <main id="login-view" class="login-layout">
+    <section class="login-card glass">
+      <header class="brand">
+        <img src="/images.png" alt="Logo Universitas Hasyim Asy'ari">
+        <div>
+          <h1>INVENTARIS RUANG 3.09</h1>
+          <p>Universitas Hasyim Asy'ari</p>
+        </div>
+      </header>
+      <div id="login-panel">
+        <h2>Selamat datang</h2>
+        <p class="muted">Masuk dengan akun Admin TU, Dosen, atau Mahasiswa.</p>
+        <form id="login-form" class="stack">
+          <label>Username<input name="username" autocomplete="username" required></label>
+          <label>Password<input name="password" type="password" autocomplete="current-password" required></label>
+          <button class="button primary" type="submit">Login</button>
+        </form>
+      </div>
+      <div id="setup-panel" hidden>
+        <h2>Setup Admin TU</h2>
+        <p class="muted">Belum ada Admin. Buat akun administrator pertama.</p>
+        <form id="setup-form" class="stack">
+          <label>Nama<input name="name" autocomplete="name" required></label>
+          <label>Username<input name="username" autocomplete="username" required></label>
+          <label>Password (minimal 10 karakter)<input name="password" type="password" minlength="10" autocomplete="new-password" required></label>
+          <button class="button primary" type="submit">Buat Admin</button>
+        </form>
+      </div>
+      <p id="login-message" class="message" role="status"></p>
+    </section>
+  </main>
+
+  <main id="app-view" hidden>
+    <header class="topbar glass">
+      <div class="brand compact">
+        <img src="/images.png" alt="">
+        <div>
+          <strong>SISTEM INFORMASI INVENTARIS RUANG 3.09</strong>
+          <span>Universitas Hasyim Asy'ari</span>
+        </div>
+      </div>
+      <div class="account">
+        <span id="user-label"></span>
+        <button id="logout-button" class="button quiet">Keluar</button>
+      </div>
+    </header>
+
+    <section class="welcome glass">
+      <div>
+        <p id="dashboard-greeting" class="eyebrow"></p>
+        <h1 id="dashboard-title">Inventaris Ruang 3.09</h1>
+        <p id="dashboard-role" class="muted"></p>
+        <p id="dashboard-description" class="muted"></p>
+      </div>
+      <div class="connection"><i></i> Database terhubung</div>
+    </section>
+
+    <nav id="tabs" class="tabs" aria-label="Navigasi dashboard">
+      <button class="tab active" data-panel="inventory-panel">Inventaris</button>
+      <button class="tab" data-panel="loans-panel">Peminjaman</button>
+      <button class="tab" data-panel="damage-panel">Laporan Kerusakan</button>
+      <button class="tab admin-only" data-panel="users-panel" hidden>Manajemen Pengguna</button>
+      <button class="tab admin-only" data-panel="users-panel" data-user-role="DOSEN" hidden>Data Dosen</button>
+      <button class="tab admin-only" data-panel="users-panel" data-user-role="MAHASISWA" hidden>Data Mahasiswa</button>
+      <button class="tab" data-panel="profile-panel">Profil Saya</button>
+      <button class="tab admin-only" data-panel="reports-panel" hidden>Laporan</button>
+    </nav>
+
+    <section id="inventory-panel" class="content-panel">
+      <div class="section-heading">
+        <div><h2>Data Inventaris</h2><p class="muted">Data terbaru dari database bersama.</p></div>
+        <div class="toolbar">
+          <input id="inventory-search" type="search" placeholder="Cari nama atau kode barang">
+          <button id="search-button" class="button secondary">Cari</button>
+          <button id="inventory-refresh" class="button quiet">Refresh</button>
+        </div>
+      </div>
+      <form id="inventory-form" class="form-grid admin-only" hidden>
+        <label>Kode barang<input name="code" maxlength="80" required></label>
+        <label>Nama barang<input name="name" maxlength="160" required></label>
+        <label>Kategori<input name="category" maxlength="100"></label>
+        <label>Jumlah<input name="quantity" type="number" min="0" required></label>
+        <label>Kondisi<select name="condition"><option>Baik</option><option>Rusak Ringan</option><option>Rusak Berat</option></select></label>
+        <label>Lokasi<input name="location" maxlength="120"></label>
+        <div class="form-actions">
+          <button class="button primary" type="submit">Tambah Barang</button>
+          <button id="inventory-update" class="button secondary" type="button" disabled>Ubah</button>
+          <button id="inventory-delete" class="button danger" type="button" disabled>Hapus</button>
+          <button id="inventory-clear" class="button quiet" type="button">Bersihkan</button>
+        </div>
+      </form>
+      <div class="table-wrap">
+        <table><thead><tr><th>Kode</th><th>Nama Barang</th><th>Kategori</th><th>Jumlah</th><th>Kondisi</th><th>Lokasi</th><th>Tersedia</th></tr></thead>
+          <tbody id="inventory-rows"></tbody></table>
+      </div>
+    </section>
+
+    <section id="loans-panel" class="content-panel" hidden>
+      <div class="section-heading"><div><h2 id="loan-heading">Peminjaman</h2><p class="muted">Ajukan peminjaman dan pantau status serta riwayat.</p></div>
+        <button id="loan-refresh" class="button quiet">Refresh</button></div>
+      <form id="loan-form" class="form-grid">
+        <label>Barang<select name="itemId" id="loan-item" required></select></label>
+        <label>Jumlah<input name="quantity" type="number" min="1" value="1" required></label>
+        <label class="wide">Keperluan<input name="notes" maxlength="300"></label>
+        <div class="form-actions"><button class="button primary" type="submit">Ajukan Peminjaman</button></div>
+      </form>
+      <div class="table-wrap">
+        <table><thead><tr><th>Peminjam</th><th>Role</th><th>Barang</th><th>Jumlah</th><th>Tanggal</th><th>Status</th><th>Status Pengembalian</th><th>Keperluan</th><th>Disetujui Oleh</th><th>Pengembali</th><th>Aksi</th></tr></thead>
+          <tbody id="loan-rows"></tbody></table>
+      </div>
+    </section>
+
+    <section id="damage-panel" class="content-panel" hidden>
+      <div class="section-heading"><div><h2>Laporan Kerusakan</h2><p class="muted">Laporkan kerusakan dan pantau tindak lanjut.</p></div></div>
+      <form id="damage-form" class="form-grid">
+        <p class="form-hint">Dosen dan mahasiswa dapat melaporkan kerusakan barang di sini.</p>
+        <label>Barang<select name="itemId" id="damage-item" required></select></label>
+        <label class="wide">Deskripsi<input name="description" maxlength="500" required></label>
+        <div class="form-actions"><button class="button primary" type="submit">Kirim Laporan</button></div>
+      </form>
+      <div class="table-wrap">
+        <table><thead><tr><th>Pelapor</th><th>Barang</th><th>Deskripsi</th><th>Tanggal</th><th>Status</th><th class="admin-only" hidden>Aksi Admin</th></tr></thead>
+          <tbody id="damage-rows"></tbody></table>
+      </div>
+    </section>
+
+    <section id="users-panel" class="content-panel" hidden>
+      <div class="section-heading"><div><h2 id="users-heading">Manajemen Pengguna</h2><p class="muted">Kelola data akademik, akun login, dan hak akses.</p></div>
+        <div class="toolbar"><input id="users-search" type="search" placeholder="Cari nama, identitas, prodi, atau username">
+          <button id="users-refresh" class="button quiet">Refresh</button></div></div>
+      <form id="user-form" class="form-grid">
+        <label>Username<input name="username" maxlength="80" required></label>
+        <label>Nama<input name="name" maxlength="160" required></label>
+        <label>Password (min. 10; kosongkan untuk tidak mengubah)<input name="password" type="password" minlength="10" autocomplete="new-password"></label>
+        <label>Role<select name="role"><option value="DOSEN">Dosen</option><option value="MAHASISWA">Mahasiswa</option><option value="ADMIN_TU">Admin TU</option></select></label>
+        <label class="role-fields" data-role="DOSEN">NIDN<input name="nidn" maxlength="40"></label>
+        <label class="role-fields" data-role="MAHASISWA">NIM<input name="nim" maxlength="40"></label>
+        <label class="role-fields" data-role="DOSEN MAHASISWA">Program studi<input name="programStudi" maxlength="120"></label>
+        <label class="role-fields" data-role="DOSEN MAHASISWA">Fakultas<input name="fakultas" maxlength="120"></label>
+        <label class="role-fields" data-role="MAHASISWA">Angkatan<input name="angkatan" maxlength="10"></label>
+        <div class="form-actions">
+          <button class="button primary" type="submit">Buat Akun</button>
+          <button id="user-update" class="button secondary" type="button" disabled>Simpan Perubahan</button>
+          <button id="user-delete" class="button danger" type="button" disabled>Hapus Akun</button>
+          <button id="user-clear" class="button quiet" type="button">Bersihkan</button>
+        </div>
+      </form>
+      <div class="table-wrap"><table><thead><tr><th>Identitas</th><th>Nama</th><th>Program Studi</th><th>Fakultas</th><th>Angkatan</th><th>Username</th><th>Role</th></tr></thead>
+        <tbody id="user-rows"></tbody></table></div>
+    </section>
+
+    <section id="reports-panel" class="content-panel" hidden>
+      <div class="section-heading"><div><h2>Laporan</h2><p class="muted">Ringkasan inventaris dan status peminjaman.</p></div>
+        <button id="reports-refresh" class="button quiet">Perbarui Laporan</button></div>
+      <div class="report-columns">
+        <div><h3>Inventaris per kategori</h3><div class="table-wrap"><table><thead><tr><th>Kategori</th><th>Jenis Barang</th><th>Jumlah</th></tr></thead><tbody id="report-inventory"></tbody></table></div></div>
+        <div><h3>Peminjaman per status</h3><div class="table-wrap"><table><thead><tr><th>Status</th><th>Jumlah</th></tr></thead><tbody id="report-loans"></tbody></table></div></div>
+      </div>
+    </section>
+
+    <section id="profile-panel" class="content-panel" hidden>
+      <div class="section-heading"><div><h2>Profil Saya</h2><p class="muted">Perbarui data akun dan informasi akademik Anda.</p></div></div>
+      <form id="profile-form" class="form-grid">
+        <label>Username<input name="username" maxlength="80" required></label>
+        <label>Nama lengkap<input name="name" maxlength="160" required></label>
+        <label class="profile-role-fields" data-role="DOSEN">NIDN<input name="nidn" maxlength="40"></label>
+        <label class="profile-role-fields" data-role="MAHASISWA">NIM<input name="nim" maxlength="40"></label>
+        <label class="profile-role-fields" data-role="DOSEN MAHASISWA">Program studi<input name="programStudi" maxlength="120"></label>
+        <label class="profile-role-fields" data-role="DOSEN MAHASISWA">Fakultas<input name="fakultas" maxlength="120"></label>
+        <label class="profile-role-fields" data-role="MAHASISWA">Angkatan<input name="angkatan" maxlength="10"></label>
+        <label>Password baru (opsional, min. 10)<input name="password" type="password" minlength="10" autocomplete="new-password"></label>
+        <div class="form-actions"><button class="button primary" type="submit">Simpan Profil</button></div>
+      </form>
+    </section>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <footer>Ruang 3.09 · Sistem Informasi Inventaris</footer>
+  </main>
+  <dialog id="return-dialog" class="return-dialog">
+    <form method="dialog">
+      <h2>Catat Pengembalian</h2>
+      <p class="muted">Pilih kondisi barang saat dikembalikan.</p>
+      <label>Kondisi
+        <select id="return-condition">
+          <option>Baik</option>
+          <option>Rusak Ringan</option>
+          <option>Rusak Berat</option>
+        </select>
+      </label>
+      <div class="form-actions">
+        <button class="button quiet" value="cancel">Batal</button>
+        <button class="button primary" value="save">Simpan</button>
+      </div>
+    </form>
+  </dialog>
+  <script src="/app.js" defer></script>
+</body>
+</html>

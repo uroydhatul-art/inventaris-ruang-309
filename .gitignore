@@ -1,0 +1,13 @@
+# Local databases and backups contain real user and inventory data.
+data/*.db
+data/*.db-*
+data/*.db.*
+
+# Java build output.
+*.class
+bin/
+out/
+
+# Local database credentials and overrides. Keep the public template tracked.
+.env*
+!.env.example
